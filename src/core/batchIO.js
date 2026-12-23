@@ -41,7 +41,7 @@ function mapColumns(headers) {
 export function downloadExcelTemplate() {
   const rows = [
     TEMPLATE_HEADERS,
-    ...ENTERPRISE_PRESETS.slice(0, 4).map((p) => [
+    ...ENTERPRISE_PRESETS.map((p) => [
       p.sn,
       p.iosVersion || "17.6.1",
       p.meid,

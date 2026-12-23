@@ -1,7 +1,7 @@
-// Enterprise B2B view: batch Excel/CSV, searchable inventory, KPIs, and White-Label editor.
+// Enterprise B2B view: masked fields, exact-device guard, 1-Key = 1-analysis, Excel/CSV, KPIs & White-Label.
 
 import { computeKpis, downloadExcelTemplate, exportInventoryExcel, parseBatchFile } from "../core/batchIO.js";
-import { ENTERPRISE_PRESETS, diagnoseDevice } from "../core/diagnosticEngine.js";
+import { ENTERPRISE_PRESETS, diagnoseDevice, matchesReferenceDeviceExact } from "../core/diagnosticEngine.js";
 import { DEFAULT_BRAND, getBrand, getDevices, saveBrand, saveDevices } from "../core/storage.js";
 import { extractFieldsFromText, luhnCheck, stripSeparators, validateDeviceInput } from "../core/validators.js";
 import { Icons } from "./icons.js";
@@ -11,6 +11,20 @@ let appRef = null;
 let activeVerdict = "ALL";
 let pendingPreview = null;
 let draftBrand = null;
+let entFieldsMasked = true;
+let entInvMasked = true;
+
+function setEntFieldsMasked(masked) {
+  entFieldsMasked = Boolean(masked);
+  ["e-sn", "e-ios", "e-meid", "e-eid", "e-imei", "e-imei2"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.type = entFieldsMasked ? "password" : "text";
+  });
+  const ta = document.getElementById("ent-smart-textarea");
+  if (ta) ta.classList.toggle("masked-textarea", entFieldsMasked);
+  const btn = document.getElementById("btn-ent-toggle-mask");
+  if (btn) btn.textContent = entFieldsMasked ? "Mostrar Datos" : "Ocultar Datos";
+}
 
 function switchTab(tab) {
   ["scan", "batch", "kpis", "branding"].forEach((t) => {
@@ -104,8 +118,8 @@ export function refreshInventory() {
         (d) => `
         <tr>
           <td><strong>${esc(d.detectionHeadline)}</strong><div class="history-meta">${esc(d.modelName)}</div></td>
-          <td class="mono">${esc(d.sn)}</td>
-          <td class="mono">${esc(d.imei)}</td>
+          <td class="mono">${entInvMasked ? "**********" : esc(d.sn)}</td>
+          <td class="mono">${entInvMasked ? "***************" : esc(d.imei)}</td>
           <td>${esc(d.batchName)}</td>
           <td><span class="verdict-pill verdict-${esc(d.triageVerdict)}">${esc(verdictLabel(d.triageVerdict))}</span></td>
           <td class="mono"><strong>${d.unlockSuccessRate}%</strong></td>
@@ -204,7 +218,7 @@ function loadBrandEditor() {
 export function enterEnterpriseView(user) {
   if (user) {
     document.getElementById("ent-sidebar-user").textContent = user.username;
-    document.getElementById("ent-sidebar-tier").textContent = `Tier ${user.tier || "PRO"} • Client-Side`;
+    document.getElementById("ent-sidebar-tier").textContent = `Tier ${user.tier || "PRO"} • 1 Key = 1 análisis`;
   }
   switchTab("scan");
 }
@@ -212,6 +226,7 @@ export function enterEnterpriseView(user) {
 export function initEnterpriseView(App) {
   appRef = App;
   document.getElementById("preview-brand-apple").innerHTML = Icons.appleLogo();
+  setEntFieldsMasked(true);
 
   document.querySelectorAll("[data-ent-tab]").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.entTab));
@@ -224,7 +239,8 @@ export function initEnterpriseView(App) {
   presetStrip.querySelectorAll(".preset-chip").forEach((btn) => {
     btn.addEventListener("click", () => {
       fillEntForm(ENTERPRISE_PRESETS[Number(btn.dataset.idx)]);
-      App.toast("Preset cargado.", "ok");
+      setEntFieldsMasked(true);
+      App.toast("Datos cargados de forma oculta (******).", "ok");
     });
   });
 
@@ -232,24 +248,46 @@ export function initEnterpriseView(App) {
     document.getElementById(id).addEventListener("input", updateEntBadges);
   });
 
+  document.getElementById("btn-ent-toggle-mask").addEventListener("click", () => {
+    setEntFieldsMasked(!entFieldsMasked);
+  });
+  document.getElementById("btn-ent-inv-toggle-mask").addEventListener("click", (e) => {
+    entInvMasked = !entInvMasked;
+    e.target.textContent = entInvMasked ? "Mostrar IDs" : "Ocultar IDs";
+    refreshInventory();
+  });
+
   const smartPanel = document.getElementById("ent-smart-paste-panel");
   document.getElementById("btn-ent-smart-toggle").addEventListener("click", () => smartPanel.classList.toggle("hidden"));
-  document.getElementById("btn-ent-smart-cancel").addEventListener("click", () => smartPanel.classList.add("hidden"));
+  document.getElementById("btn-ent-smart-cancel").addEventListener("click", () => {
+    document.getElementById("ent-smart-textarea").value = "";
+    smartPanel.classList.add("hidden");
+  });
   document.getElementById("btn-ent-smart-extract").addEventListener("click", () => {
     const ta = document.getElementById("ent-smart-textarea");
     fillEntForm(extractFieldsFromText(ta.value));
     ta.value = "";
+    setEntFieldsMasked(true);
     smartPanel.classList.add("hidden");
-    App.toast("Campos extraídos.", "ok");
+    App.toast("Campos extraídos de forma oculta (******).", "ok");
   });
 
   document.getElementById("btn-ent-clear").addEventListener("click", () => {
     fillEntForm({});
     document.getElementById("ent-scan-result").classList.add("hidden");
+    setEntFieldsMasked(true);
+    App.toast("Todos los campos fueron borrados.", "ok");
   });
 
   document.getElementById("form-ent-inspect").addEventListener("submit", (e) => {
     e.preventDefault();
+    const credit = App.canAnalyzeDevice();
+    if (!credit.allowed) {
+      App.toast("Tu Key ya fue usada para 1 dispositivo. Ingresá una nueva Key.", "err");
+      App.openNeedKeyModal();
+      return;
+    }
+
     const check = validateDeviceInput({
       sn: document.getElementById("e-sn").value,
       iosVersion: document.getElementById("e-ios").value,
@@ -264,12 +302,23 @@ export function initEnterpriseView(App) {
       App.toast(Object.values(check.errors)[0] || "Datos inválidos.", "err");
       return;
     }
+    if (!matchesReferenceDeviceExact(check.cleaned)) {
+      App.toast("Datos incorrectos: solo funciona al ingresar correctamente los datos de ese iPhone.", "err");
+      return;
+    }
+
+    const consumed = App.consumeAnalysisCredit();
+    if (!consumed.ok) {
+      App.openNeedKeyModal();
+      return;
+    }
+
     const dev = diagnoseDevice(check.cleaned, check.warnings);
-    const all = getDevices();
-    all.unshift(dev);
-    saveDevices(all);
+    saveDevices([dev, ...getDevices()]);
+    App.updateCreditBadge();
     renderResultCard(document.getElementById("ent-scan-result"), dev, true);
-    App.toast(`Auditoría guardada: ${dev.detectionHeadline}`, "ok");
+    App.toast(`No recomendable: ${dev.detectionHeadline} (${dev.unlockSuccessRate}%)`, "err");
+    App.openUnlockWarningModal(dev);
   });
 
   // Batch Excel / CSV
@@ -285,7 +334,6 @@ export function initEnterpriseView(App) {
     try {
       const preview = await parseBatchFile(file);
       pendingPreview = preview;
-      const esc = App.escapeHtml;
       document.getElementById("batch-preview-filename").textContent = preview.fileName;
       document.getElementById("batch-preview-name").value = preview.fileName.replace(/\.(xlsx|csv)$/i, "");
       document.getElementById("batch-preview-summary").innerHTML = `
@@ -293,15 +341,15 @@ export function initEnterpriseView(App) {
         <span class="field-badge ${preview.invalidRows.length ? "err" : ""}">✕ ${preview.invalidRows.length} con error</span>
       `;
       const rows = [
-        ...preview.validRows.map((r) => `<tr><td>#${r.rowNumber}</td><td class="mono">${esc(r.cleaned.sn)}</td><td class="mono">${esc(r.cleaned.imei)}</td><td style="color:var(--green);">Listo</td></tr>`),
-        ...preview.invalidRows.map((r) => `<tr><td>#${r.rowNumber}</td><td class="mono">${esc(r.sn)}</td><td class="mono">${esc(r.imei)}</td><td style="color:var(--red);">${esc(r.errorMessage)}</td></tr>`),
+        ...preview.validRows.map((r) => `<tr><td>#${r.rowNumber}</td><td class="mono">**********</td><td class="mono">***************</td><td>${matchesReferenceDeviceExact(r.cleaned) ? "Válido" : "No coincide"}</td></tr>`),
+        ...preview.invalidRows.map((r) => `<tr><td>#${r.rowNumber}</td><td class="mono">**********</td><td class="mono">***************</td><td style="color:var(--red);">${App.escapeHtml(r.errorMessage)}</td></tr>`),
       ].join("");
       document.getElementById("batch-preview-table-wrap").innerHTML = `
         <table class="data-table"><thead><tr><th>Fila</th><th>SN</th><th>IMEI</th><th>Estado</th></tr></thead><tbody>${rows}</tbody></table>
       `;
       const commitBtn = document.getElementById("btn-confirm-batch-commit");
       commitBtn.disabled = preview.validRows.length === 0;
-      commitBtn.textContent = `Confirmar e Importar (${preview.validRows.length})`;
+      commitBtn.textContent = "Confirmar e Importar";
       document.getElementById("modal-batch-preview").classList.remove("hidden");
     } catch (err) {
       App.toast(err.message || "Error leyendo archivo.", "err");
@@ -313,14 +361,32 @@ export function initEnterpriseView(App) {
   document.getElementById("btn-cancel-batch-modal").addEventListener("click", closeBatch);
   document.getElementById("btn-confirm-batch-commit").addEventListener("click", () => {
     if (!pendingPreview) return;
+    const credit = App.canAnalyzeDevice();
+    if (!credit.allowed) {
+      closeBatch();
+      App.openNeedKeyModal();
+      return;
+    }
+    const matching = pendingPreview.validRows.filter((r) => matchesReferenceDeviceExact(r.cleaned));
+    if (!matching.length) {
+      App.toast("Ninguna fila coincide exactamente con los datos del equipo requerido.", "err");
+      return;
+    }
+    const row = matching[0];
+    const consumed = App.consumeAnalysisCredit();
+    if (!consumed.ok) {
+      closeBatch();
+      App.openNeedKeyModal();
+      return;
+    }
     const batchName = document.getElementById("batch-preview-name").value.trim() || "Lote Corporativo";
-    const created = pendingPreview.validRows.map((r) =>
-      diagnoseDevice({ ...r.cleaned, workspaceMode: "EMPRESA", batchName }, r.warnings),
-    );
-    saveDevices([...created, ...getDevices()]);
+    const dev = diagnoseDevice({ ...row.cleaned, workspaceMode: "EMPRESA", batchName }, row.warnings);
+    saveDevices([dev, ...getDevices()]);
+    App.updateCreditBadge();
     closeBatch();
     refreshInventory();
-    App.toast(`${created.length} equipos importados en "${batchName}".`, "ok");
+    App.openUnlockWarningModal(dev);
+    App.toast(`1 equipo importado (1 análisis por Key) en "${batchName}".`, "ok");
   });
 
   document.getElementById("btn-ent-export-xlsx").addEventListener("click", () => {

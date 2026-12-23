@@ -1,4 +1,4 @@
-// Client-side Web Crypto API licensing (HMAC-SHA256) and authentication (PBKDF2-SHA256).
+// Client-side Web Crypto API licensing (HMAC-SHA256), PBKDF2 auth, and 1-Key = 1-analysis enforcement.
 
 import { getSession, getUsers, saveSession, saveUsers } from "./storage.js";
 
@@ -176,6 +176,26 @@ export async function generateAdminKeyWithPin(adminPin, tier = "PRO") {
   return { ok: true, licenseKey, tier: cleanTier };
 }
 
+function isKeyAlreadyUsed(users, normalizedKey) {
+  return users.some((u) => {
+    if (u.licenseKey === normalizedKey) return true;
+    return Array.isArray(u.usedKeys) && u.usedKeys.includes(normalizedKey);
+  });
+}
+
+function buildSessionFromUser(user, activeMode = "PERSONAL") {
+  const analysesUsed = Number(user.analysesUsed || 0);
+  const maxAnalyses = Number(user.maxAnalyses ?? 1);
+  return {
+    username: user.username,
+    tier: user.tier,
+    activeMode: activeMode === "EMPRESA" ? "EMPRESA" : "PERSONAL",
+    analysesUsed,
+    maxAnalyses,
+    remainingAnalyses: Math.max(0, maxAnalyses - analysesUsed),
+  };
+}
+
 export async function registerWithKey({ licenseKey, username, password }) {
   const keyCheck = await verifyKeySignature(licenseKey);
   if (!keyCheck.valid) {
@@ -194,8 +214,8 @@ export async function registerWithKey({ licenseKey, username, password }) {
   }
 
   const users = getUsers();
-  if (users.some((u) => u.licenseKey === keyCheck.normalizedKey)) {
-    return { ok: false, error: "Esta License Key ya fue activada en este navegador." };
+  if (isKeyAlreadyUsed(users, keyCheck.normalizedKey)) {
+    return { ok: false, error: "Esta License Key ya fue utilizada y no puede reutilizarse." };
   }
   if (users.some((u) => u.username.toLowerCase() === cleanUser.toLowerCase())) {
     return { ok: false, error: "Ese nombre de usuario ya existe. Elegí otro o iniciá sesión." };
@@ -207,17 +227,16 @@ export async function registerWithKey({ licenseKey, username, password }) {
     passwordHash: hashHex,
     passwordSalt: saltHex,
     licenseKey: keyCheck.normalizedKey,
+    usedKeys: [keyCheck.normalizedKey],
     tier: keyCheck.tier,
+    analysesUsed: 0,
+    maxAnalyses: 1,
     createdAt: new Date().toISOString(),
   };
   users.push(newUser);
   saveUsers(users);
 
-  const session = {
-    username: newUser.username,
-    tier: newUser.tier,
-    activeMode: "PERSONAL",
-  };
+  const session = buildSessionFromUser(newUser, "PERSONAL");
   saveSession(session);
   return { ok: true, data: session };
 }
@@ -239,13 +258,82 @@ export async function loginUser({ username, password }) {
     return { ok: false, error: "Usuario o contraseña incorrectos." };
   }
 
-  const session = {
-    username: user.username,
-    tier: user.tier,
-    activeMode: "PERSONAL",
-  };
+  const session = buildSessionFromUser(user, "PERSONAL");
   saveSession(session);
   return { ok: true, data: session };
+}
+
+export function getRemainingAnalyses() {
+  const session = getSession();
+  if (!session) return 0;
+  const users = getUsers();
+  const user = users.find((u) => u.username.toLowerCase() === String(session.username || "").toLowerCase());
+  if (!user) return 0;
+  const used = Number(user.analysesUsed || 0);
+  const max = Number(user.maxAnalyses ?? 1);
+  return Math.max(0, max - used);
+}
+
+export function canAnalyzeDevice() {
+  const remaining = getRemainingAnalyses();
+  return { allowed: remaining > 0, remaining };
+}
+
+export function consumeAnalysisCredit() {
+  const session = getSession();
+  if (!session) return { ok: false, remaining: 0, error: "Sesión no iniciada." };
+
+  const users = getUsers();
+  const idx = users.findIndex((u) => u.username.toLowerCase() === String(session.username || "").toLowerCase());
+  if (idx < 0) return { ok: false, remaining: 0, error: "Usuario no encontrado." };
+
+  const user = users[idx];
+  const used = Number(user.analysesUsed || 0);
+  const max = Number(user.maxAnalyses ?? 1);
+  if (used >= max) {
+    return {
+      ok: false,
+      remaining: 0,
+      error: "Esta License Key ya fue usada para analizar 1 dispositivo. Ingresá una nueva Key para continuar.",
+    };
+  }
+
+  user.analysesUsed = used + 1;
+  user.maxAnalyses = max;
+  users[idx] = user;
+  saveUsers(users);
+
+  const updatedSession = buildSessionFromUser(user, session.activeMode);
+  saveSession(updatedSession);
+  return { ok: true, remaining: updatedSession.remainingAnalyses, session: updatedSession };
+}
+
+export async function redeemExtraKey(rawKey) {
+  const session = getSession();
+  if (!session) return { ok: false, error: "Iniciá sesión primero." };
+
+  const keyCheck = await verifyKeySignature(rawKey);
+  if (!keyCheck.valid) return { ok: false, error: keyCheck.reason };
+
+  const users = getUsers();
+  if (isKeyAlreadyUsed(users, keyCheck.normalizedKey)) {
+    return { ok: false, error: "Esta License Key ya fue utilizada. Ingresá una Key nueva sin usar." };
+  }
+
+  const idx = users.findIndex((u) => u.username.toLowerCase() === String(session.username || "").toLowerCase());
+  if (idx < 0) return { ok: false, error: "Usuario no encontrado." };
+
+  const user = users[idx];
+  const usedKeys = Array.isArray(user.usedKeys) ? [...user.usedKeys] : [user.licenseKey];
+  usedKeys.push(keyCheck.normalizedKey);
+  user.usedKeys = usedKeys;
+  user.maxAnalyses = Number(user.maxAnalyses ?? 1) + 1;
+  users[idx] = user;
+  saveUsers(users);
+
+  const updatedSession = buildSessionFromUser(user, session.activeMode);
+  saveSession(updatedSession);
+  return { ok: true, data: updatedSession };
 }
 
 export function logoutUser() {
@@ -253,9 +341,19 @@ export function logoutUser() {
 }
 
 export function getAuthState() {
+  const session = getSession();
+  if (session) {
+    const users = getUsers();
+    const user = users.find((u) => u.username.toLowerCase() === String(session.username || "").toLowerCase());
+    if (user) {
+      const synced = buildSessionFromUser(user, session.activeMode);
+      saveSession(synced);
+      return { hasUsers: users.length > 0, currentUser: synced };
+    }
+  }
   return {
     hasUsers: getUsers().length > 0,
-    currentUser: getSession(),
+    currentUser: null,
   };
 }
 

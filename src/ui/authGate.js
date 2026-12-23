@@ -24,6 +24,18 @@ export function showAuthGate(hasUsers = false) {
   setTab(hasUsers ? "login" : "activate");
 }
 
+export function openAdminModal() {
+  const adminModal = document.getElementById("modal-admin-key");
+  const adminOut = document.getElementById("admin-key-result");
+  const adminCopy = document.getElementById("btn-copy-admin-key");
+  if (!adminModal) return;
+  adminOut?.classList.add("hidden");
+  adminCopy?.classList.add("hidden");
+  const pinInput = document.getElementById("admin-pin-input");
+  if (pinInput) pinInput.value = "";
+  adminModal.classList.remove("hidden");
+}
+
 export function initAuthGate(App) {
   document.getElementById("auth-apple-emblem").innerHTML = Icons.appleLogo();
 
@@ -114,12 +126,7 @@ export function initAuthGate(App) {
   const adminOut = document.getElementById("admin-key-result");
   const adminCopy = document.getElementById("btn-copy-admin-key");
 
-  const openAdmin = () => {
-    adminOut.classList.add("hidden");
-    adminCopy.classList.add("hidden");
-    document.getElementById("admin-pin-input").value = "";
-    adminModal.classList.remove("hidden");
-  };
+  const openAdmin = openAdminModal;
   const closeAdmin = () => adminModal.classList.add("hidden");
 
   document.getElementById("btn-open-admin-keys").addEventListener("click", openAdmin);

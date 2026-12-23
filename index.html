@@ -12,9 +12,78 @@
     <div class="ambient-orb ambient-orb--indigo"></div>
   </div>
 
+  <!-- SCREEN 0: ANIMATED LICENSE PLANS SHOWCASE -->
+  <section id="screen-plans" class="screen-center">
+    <div class="plans-shell spring-enter">
+      <div class="plans-header">
+        <div id="plans-apple-emblem" class="apple-mark apple-badge-shimmer apple-emblem-slot"></div>
+        <h1 class="plans-title" id="plans-brand-title">iOS Desblock</h1>
+        <p class="plans-subtitle">Elegí el pack de License Keys ideal para tu negocio o empresa</p>
+      </div>
+
+      <div class="plans-stack">
+        <div class="glass-card plan-card tilt-3d" style="animation-delay: 0.06s;">
+          <div class="plan-left">
+            <span class="plan-badge">Individual</span>
+            <h2 class="plan-name">1 Key</h2>
+            <p class="plan-desc">Activación única para analizar 1 dispositivo con acceso completo Personal o Empresa.</p>
+          </div>
+          <div class="plan-right">
+            <div class="plan-price" id="plan-price-1">$36.000</div>
+            <div class="plan-meta" id="plan-meta-1">Pago único</div>
+          </div>
+        </div>
+
+        <div class="glass-card plan-card plan-card--featured tilt-3d" style="animation-delay: 0.14s;">
+          <div class="plan-left">
+            <span class="plan-badge plan-badge--popular">Más elegido</span>
+            <h2 class="plan-name">5 Keys</h2>
+            <p class="plan-desc">Ideal para locales, talleres y técnicos que gestionan múltiples equipos.</p>
+          </div>
+          <div class="plan-right">
+            <div class="plan-price" id="plan-price-5">$165.000</div>
+            <div class="plan-meta" id="plan-meta-5">$33.000 c/u</div>
+          </div>
+        </div>
+
+        <div class="glass-card plan-card plan-card--corp tilt-3d" style="animation-delay: 0.22s;">
+          <div class="plan-left">
+            <span class="plan-badge plan-badge--corp">Corporativo</span>
+            <h2 class="plan-name">30 Keys</h2>
+            <p class="plan-desc">Máximo ahorro para distribuidores, flotas y auditorías empresariales B2B.</p>
+          </div>
+          <div class="plan-right">
+            <div class="plan-price" id="plan-price-30">$700.000</div>
+            <div class="plan-meta" id="plan-meta-30">$23.333 c/u</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="plans-translucent-note">
+        <span>Cada Key es de <strong>uso único por dispositivo</strong> (1 análisis por Key) y queda bloqueada permanentemente una vez utilizada.</span>
+      </div>
+
+      <div class="plans-cta-wrap">
+        <button type="button" id="btn-have-key" class="btn-have-key tilt-3d">
+          <span class="btn-have-key-sheen" aria-hidden="true"></span>
+          <span>Ya tengo mi Key</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div class="plans-footer-note">
+        <span class="mono">100% Web • Cifrado local</span>
+        <button type="button" id="btn-plans-admin-keys" class="link-subtle">Admin Keys</button>
+      </div>
+    </div>
+  </section>
+
   <!-- SCREEN 1: LICENSE KEY ACTIVATION & LOGIN -->
-  <section id="screen-auth" class="screen-center">
+  <section id="screen-auth" class="screen-center hidden">
     <div class="glass-card auth-card spring-enter">
+      <div style="display:flex;justify-content:flex-start;margin-bottom:8px;">
+        <button type="button" id="btn-back-to-plans" class="link-subtle">← Ver Planes</button>
+      </div>
       <div class="auth-header">
         <div id="auth-apple-emblem" class="apple-mark apple-badge-shimmer apple-emblem-slot"></div>
         <h1 class="auth-title" id="auth-brand-title">iOS Desblock</h1>
@@ -44,7 +113,7 @@
         </div>
 
         <div id="key-status-banner" class="status-banner">
-          Ingresá tu License Key para habilitar la creación de usuario y contraseña.
+          Ingresá tu License Key de uso único para habilitar la creación de usuario y contraseña.
         </div>
 
         <div id="register-fields-wrap" class="unlock-reveal">
@@ -77,7 +146,7 @@
       </form>
 
       <div class="auth-footer">
-        <span class="mono">100% Web • LocalStorage</span>
+        <span class="mono">1 Key = 1 análisis</span>
         <button type="button" id="btn-open-admin-keys" class="link-subtle">Generar Key (Admin)</button>
       </div>
     </div>
@@ -97,7 +166,7 @@
           <div class="mode-icon-box" id="icon-mode-personal"></div>
           <span class="plan-badge">Negocios &amp; Técnicos</span>
           <h2>Modo Personal</h2>
-          <p>Interfaz minimalista y ultra rápida para negocios y técnicos: revisión equipo por equipo, detección automática de modelo, bloqueo iCloud, tasa de éxito de desbloqueo y reportes PDF simples.</p>
+          <p>Interfaz minimalista y ultra rápida para negocios y técnicos: revisión equipo por equipo con datos ocultos, detección de modelo, bloqueo iCloud, tasa de éxito y reportes PDF.</p>
           <span class="mode-cta">Entrar a Personal →</span>
         </button>
 
@@ -105,7 +174,7 @@
           <div class="mode-icon-box mode-icon-box--corp" id="icon-mode-enterprise"></div>
           <span class="plan-badge plan-badge--corp">Corporativo B2B</span>
           <h2>Modo Empresa</h2>
-          <p>Suite corporativa completa: carga masiva Excel/CSV, inventario avanzado con filtros múltiples, métricas ejecutivas KPI y personalización White-Label total.</p>
+          <p>Suite corporativa completa: carga masiva Excel/CSV, inventario con búsqueda y filtros, métricas ejecutivas KPI y personalización White-Label total.</p>
           <span class="mode-cta">Entrar a Empresa →</span>
         </button>
       </div>
@@ -128,12 +197,14 @@
           <div class="topbar-title-row">
             <span class="topbar-title" id="topbar-brand-name">iOS Desblock</span>
             <span class="mode-pill" id="topbar-mode-badge">Personal</span>
+            <span class="credit-pill ok mono" id="topbar-credit-badge">1 análisis</span>
           </div>
           <div class="topbar-tagline" id="topbar-brand-tagline">Diagnóstico &amp; Auditoría Profesional de Dispositivos iOS</div>
         </div>
       </div>
 
       <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-topbar-redeem-key">+ Nueva Key</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-personal-brand-quick">Personalizar Negocio</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-switch-mode">Cambiar a Empresa</button>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-workspace-logout">Cerrar Sesión</button>
@@ -149,11 +220,12 @@
               <span id="personal-head-apple" class="apple-emblem-slot"></span>
               Inspección Rápida de iPhone
             </h2>
-            <p>Ingresá los 6 identificadores (con o sin espacios). El campo iOS es opcional si el equipo está en bloqueo.</p>
+            <p>Ingresá los datos exactos del equipo (ocultos por seguridad). iOS es opcional si está en bloqueo.</p>
           </div>
           <div class="panel-head-actions">
+            <button type="button" id="btn-personal-toggle-mask" class="btn btn-secondary btn-sm">Mostrar Datos</button>
             <button type="button" id="btn-personal-smart-toggle" class="btn btn-secondary btn-sm">Pegado Inteligente</button>
-            <button type="button" id="btn-personal-load-sample" class="btn btn-secondary btn-sm">Cargar Datos de Prueba (iPhone 12)</button>
+            <button type="button" id="btn-personal-load-sample" class="btn btn-secondary btn-sm">Cargar Datos de Prueba (iPhone 13)</button>
           </div>
         </div>
 
@@ -161,8 +233,9 @@
           <label class="field-label" for="personal-smart-textarea">Pegá texto de Ajustes &gt; Información o 3uTools</label>
           <textarea
             id="personal-smart-textarea"
-            class="textarea mono"
-            placeholder="SN: ...&#10;MEID: ...&#10;EID: ...&#10;IMEI: ...&#10;IMEI 2: ...&#10;iOS: ..."
+            class="textarea mono masked-textarea"
+            placeholder="SN ********** / MEID ************** / EID ******************************** / IMEI *************** / IMEI2 ***************"
+            autocomplete="off"
             spellcheck="false"
           ></textarea>
           <div class="smart-paste-actions">
@@ -178,7 +251,7 @@
                 <label class="field-label" for="p-sn">SN (Código de Serie) *</label>
                 <span class="field-badge mono" id="p-badge-sn">10-12 chars</span>
               </div>
-              <input id="p-sn" class="input mono" type="text" placeholder="H34M4QWRQJ" spellcheck="false" />
+              <input id="p-sn" class="input mono" type="password" placeholder="**********" autocomplete="new-password" spellcheck="false" />
               <div class="field-hint" id="p-err-sn"></div>
             </div>
 
@@ -187,7 +260,7 @@
                 <label class="field-label" for="p-ios">iOS (Versión — Opcional)</label>
                 <span class="field-badge mono">Flexible</span>
               </div>
-              <input id="p-ios" class="input mono" type="text" placeholder="ej: 17.6.1 o dejar vacío" spellcheck="false" />
+              <input id="p-ios" class="input mono" type="password" placeholder="******" autocomplete="new-password" spellcheck="false" />
               <div class="field-hint" id="p-err-ios"></div>
             </div>
 
@@ -196,7 +269,7 @@
                 <label class="field-label" for="p-meid">MEID</label>
                 <span class="field-badge mono" id="p-badge-meid">0 / 14</span>
               </div>
-              <input id="p-meid" class="input mono" type="text" placeholder="14 caracteres hex" spellcheck="false" />
+              <input id="p-meid" class="input mono" type="password" placeholder="**************" autocomplete="new-password" spellcheck="false" />
               <div class="field-hint" id="p-err-meid"></div>
             </div>
 
@@ -205,7 +278,7 @@
                 <label class="field-label" for="p-eid">EID (Chip eSIM)</label>
                 <span class="field-badge mono" id="p-badge-eid">0 / 32</span>
               </div>
-              <input id="p-eid" class="input mono" type="text" placeholder="32 dígitos (con o sin espacios)" spellcheck="false" />
+              <input id="p-eid" class="input mono" type="password" placeholder="********************************" autocomplete="new-password" spellcheck="false" />
               <div class="field-hint" id="p-err-eid"></div>
             </div>
 
@@ -214,7 +287,7 @@
                 <label class="field-label" for="p-imei">IMEI Principal *</label>
                 <span class="field-badge mono" id="p-badge-imei">Luhn</span>
               </div>
-              <input id="p-imei" class="input mono" type="text" placeholder="15 dígitos (con o sin espacios)" spellcheck="false" />
+              <input id="p-imei" class="input mono" type="password" placeholder="***************" autocomplete="new-password" spellcheck="false" />
               <div class="field-hint" id="p-err-imei"></div>
             </div>
 
@@ -223,19 +296,18 @@
                 <label class="field-label" for="p-imei2">IMEI 2 (Dual SIM / eSIM)</label>
                 <span class="field-badge mono" id="p-badge-imei2">Opcional</span>
               </div>
-              <input id="p-imei2" class="input mono" type="text" placeholder="15 dígitos distintos" spellcheck="false" />
+              <input id="p-imei2" class="input mono" type="password" placeholder="***************" autocomplete="new-password" spellcheck="false" />
               <div class="field-hint" id="p-err-imei2"></div>
             </div>
           </div>
 
-          <div class="form-actions">
-            <button type="button" id="btn-personal-clear" class="btn btn-ghost">Limpiar</button>
+          <div class="form-actions" style="justify-content: space-between;">
+            <button type="button" id="btn-personal-clear" class="btn btn-danger-soft">Borrar Todo</button>
             <button type="submit" id="btn-personal-analyze" class="btn btn-primary btn-lg">Analizar Dispositivo</button>
           </div>
         </form>
       </div>
 
-      <!-- 1.2s Apple Laser Scanner -->
       <div id="personal-scan-stage" class="card-panel scanner-stage hidden">
         <div class="scanner-phone-wrap">
           <div class="scanner-pulse-ring"></div>
@@ -248,10 +320,8 @@
         <p class="muted">Validando Luhn, modelo por TAC, estado Activation Lock y viabilidad de desbloqueo.</p>
       </div>
 
-      <!-- Result Card -->
       <div id="personal-result-container" class="hidden"></div>
 
-      <!-- Compact History -->
       <div class="card-panel">
         <div class="panel-head">
           <div>
@@ -270,7 +340,7 @@
         <div class="ent-sidebar-user">
           <div class="field-label">Sesión Corporativa</div>
           <strong id="ent-sidebar-user">—</strong>
-          <div class="muted mono" id="ent-sidebar-tier">Tier PRO • Client-Side</div>
+          <div class="muted mono" id="ent-sidebar-tier">Tier PRO • 1 Key = 1 análisis</div>
         </div>
         <nav class="ent-nav">
           <button type="button" class="nav-item is-active" id="ent-nav-scan" data-ent-tab="scan">Inspección Individual</button>
@@ -281,21 +351,23 @@
       </aside>
 
       <main class="ent-main">
-        <!-- Tab 1: Individual Scan -->
         <section id="ent-view-scan">
           <div class="card-panel">
             <div class="panel-head">
               <div>
                 <h2>Auditoría Individual B2B</h2>
-                <p>Registrá equipos con etiqueta de lote y presets rápidos de validación.</p>
+                <p>Datos enmascarados por seguridad. Solo funciona con los identificadores exactos del equipo.</p>
               </div>
-              <button type="button" id="btn-ent-smart-toggle" class="btn btn-secondary btn-sm">Pegado Inteligente</button>
+              <div class="panel-head-actions">
+                <button type="button" id="btn-ent-toggle-mask" class="btn btn-secondary btn-sm">Mostrar Datos</button>
+                <button type="button" id="btn-ent-smart-toggle" class="btn btn-secondary btn-sm">Pegado Inteligente</button>
+              </div>
             </div>
 
             <div class="preset-strip" id="ent-preset-strip"></div>
 
             <div id="ent-smart-paste-panel" class="smart-paste-box hidden">
-              <textarea id="ent-smart-textarea" class="textarea mono" placeholder="Pegá bloque SN / MEID / EID / IMEI / IMEI 2 / iOS..."></textarea>
+              <textarea id="ent-smart-textarea" class="textarea mono masked-textarea" placeholder="Pegá bloque SN / MEID / EID / IMEI / IMEI 2 / iOS..."></textarea>
               <div class="smart-paste-actions">
                 <button type="button" id="btn-ent-smart-cancel" class="btn btn-ghost btn-sm">Cancelar</button>
                 <button type="button" id="btn-ent-smart-extract" class="btn btn-primary btn-sm">Extraer</button>
@@ -306,44 +378,44 @@
               <div class="form-grid-2">
                 <div class="field-group">
                   <label class="field-label" for="e-sn">SN *</label>
-                  <input id="e-sn" class="input mono" type="text" placeholder="H34M4QWRQJ" />
+                  <input id="e-sn" class="input mono" type="password" placeholder="**********" autocomplete="new-password" />
                 </div>
                 <div class="field-group">
                   <label class="field-label" for="e-ios">iOS (Opcional)</label>
-                  <input id="e-ios" class="input mono" type="text" placeholder="ej: 18.2" />
+                  <input id="e-ios" class="input mono" type="password" placeholder="******" autocomplete="new-password" />
                 </div>
                 <div class="field-group">
                   <label class="field-label" for="e-meid">MEID</label>
-                  <input id="e-meid" class="input mono" type="text" placeholder="14 hex" />
+                  <input id="e-meid" class="input mono" type="password" placeholder="**************" autocomplete="new-password" />
                 </div>
                 <div class="field-group">
                   <div class="field-label-row">
                     <label class="field-label" for="e-eid">EID</label>
                     <span class="field-badge mono" id="e-badge-eid">0 / 32</span>
                   </div>
-                  <input id="e-eid" class="input mono" type="text" placeholder="32 dígitos" />
+                  <input id="e-eid" class="input mono" type="password" placeholder="********************************" autocomplete="new-password" />
                 </div>
                 <div class="field-group">
                   <div class="field-label-row">
                     <label class="field-label" for="e-imei">IMEI *</label>
                     <span class="field-badge mono" id="e-badge-imei">Luhn</span>
                   </div>
-                  <input id="e-imei" class="input mono" type="text" placeholder="15 dígitos" />
+                  <input id="e-imei" class="input mono" type="password" placeholder="***************" autocomplete="new-password" />
                 </div>
                 <div class="field-group">
                   <div class="field-label-row">
                     <label class="field-label" for="e-imei2">IMEI 2</label>
                     <span class="field-badge mono" id="e-badge-imei2">Opcional</span>
                   </div>
-                  <input id="e-imei2" class="input mono" type="text" placeholder="15 dígitos distintos" />
+                  <input id="e-imei2" class="input mono" type="password" placeholder="***************" autocomplete="new-password" />
                 </div>
               </div>
               <div class="field-group" style="margin-top: 12px;">
                 <label class="field-label" for="e-batch">Nombre de Lote</label>
                 <input id="e-batch" class="input" type="text" placeholder="Auditoría Corporativa" />
               </div>
-              <div class="form-actions">
-                <button type="button" id="btn-ent-clear" class="btn btn-ghost">Limpiar</button>
+              <div class="form-actions" style="justify-content: space-between;">
+                <button type="button" id="btn-ent-clear" class="btn btn-danger-soft">Borrar Todo</button>
                 <button type="submit" id="btn-ent-analyze" class="btn btn-primary btn-lg">Auditar Dispositivo</button>
               </div>
             </form>
@@ -351,7 +423,6 @@
           <div id="ent-scan-result" class="hidden"></div>
         </section>
 
-        <!-- Tab 2: Batch & Inventory -->
         <section id="ent-view-batch" class="hidden">
           <div class="card-panel">
             <div class="panel-head">
@@ -360,7 +431,8 @@
                 <p>Importá planillas Excel (.xlsx) o CSV y exportá reportes consolidados.</p>
               </div>
               <div class="panel-head-actions">
-                <button type="button" id="btn-ent-template" class="btn btn-secondary btn-sm">Descargar Plantilla .xlsx</button>
+                <button type="button" id="btn-ent-inv-toggle-mask" class="btn btn-secondary btn-sm">Mostrar IDs</button>
+                <button type="button" id="btn-ent-template" class="btn btn-secondary btn-sm">Plantilla .xlsx</button>
                 <label class="btn btn-primary btn-sm" style="cursor:pointer;">
                   Importar Excel/CSV
                   <input type="file" id="input-ent-import" accept=".xlsx,.csv" hidden />
@@ -405,7 +477,6 @@
           </div>
         </section>
 
-        <!-- Tab 3: KPIs -->
         <section id="ent-view-kpis" class="hidden">
           <div class="kpi-grid" id="ent-kpi-cards"></div>
           <div class="card-panel">
@@ -419,7 +490,6 @@
           </div>
         </section>
 
-        <!-- Tab 4: White-Label Branding -->
         <section id="ent-view-branding" class="hidden">
           <div class="brand-grid">
             <div class="card-panel">
@@ -494,7 +564,7 @@
                   </div>
                 </div>
                 <div class="brand-preview-sample">
-                  <strong>iPhone 12 detectado</strong> — Tasa de éxito en el desbloqueo: <strong>93%</strong>
+                  <strong>iPhone 13 detectado</strong> — Tasa de éxito en el desbloqueo: <strong>40%</strong>
                 </div>
                 <div class="muted" style="font-size:11.5px;" id="preview-brand-footer"></div>
               </div>
@@ -502,6 +572,99 @@
           </div>
         </section>
       </main>
+    </div>
+  </div>
+
+  <!-- BLOCKING 3D "VERSIÓN ANTIGUA" STARTUP MODAL (unclosable, OK -> 30s bar -> updated prices) -->
+  <div id="modal-old-version" class="modal-backdrop old-version-3d-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="old-version-title">
+    <div class="old-version-3d-scene">
+      <div class="old-version-3d-card" id="old-version-3d-card">
+        <div class="old-version-sheen-clip" aria-hidden="true"><span class="old-version-sheen"></span></div>
+
+        <div class="old-version-icon-wrap" aria-hidden="true">
+          <div class="old-version-icon-glow"></div>
+          <div class="old-version-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <path d="M21 3v6h-6"/>
+              <path d="M12 8v5"/>
+              <path d="M12 16h.01"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="old-version-badge">Actualización obligatoria</div>
+        <h2 class="old-version-title" id="old-version-title">VERSIÓN ANTIGUA</h2>
+        <p class="old-version-subtitle">
+          Se detectó una versión anterior. Tocá <strong>OK</strong> para actualizar el sistema y sincronizar los nuevos precios.
+        </p>
+
+        <button type="button" id="btn-old-version-ok" class="old-version-ok-btn">OK</button>
+
+        <div id="old-version-progress-wrap" class="old-version-progress-wrap hidden" aria-live="polite">
+          <div class="old-version-progress-meta">
+            <span id="old-version-status">Iniciando actualización...</span>
+            <span class="mono" id="old-version-pct">0% • 30s</span>
+          </div>
+          <div class="old-version-progress-track">
+            <div class="old-version-progress-fill" id="old-version-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D RED UNLOCK WARNING MODAL (40% — closable) -->
+  <div id="modal-unlock-warning" class="modal-backdrop warning-3d-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="warning-3d-title">
+    <div class="warning-3d-scene">
+      <div class="warning-3d-card" id="warning-3d-card">
+        <div class="warning-3d-sheen-clip" aria-hidden="true"><span class="warning-3d-sheen"></span></div>
+        <button type="button" class="warning-3d-close" id="btn-close-unlock-warning" aria-label="Cerrar cartel">✕</button>
+
+        <div class="warning-3d-icon-wrap" aria-hidden="true">
+          <div class="warning-3d-icon-glow"></div>
+          <div class="warning-3d-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+              <path d="M12 9v4"/>
+              <path d="M12 17h.01"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="warning-3d-rate-pill" id="warning-3d-rate">40% DE DESBLOQUEO</div>
+        <h2 class="warning-3d-title" id="warning-3d-title">NO RECOMENDABLE</h2>
+        <p class="warning-3d-subtitle">No es recomendable desbloquear porque no se puede</p>
+        <p class="warning-3d-detail" id="warning-3d-detail">
+          iPhone 13 detectado — No es posible desbloquear este equipo porque usaron herramientas gratuitas antes y trataron de desbloquearlo de manera gratis (40%).
+        </p>
+
+        <button type="button" class="warning-3d-cta" id="btn-dismiss-unlock-warning">Cerrar aviso</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NEED NEW KEY (1 Key = 1 analysis exhausted) -->
+  <div id="modal-need-key" class="modal-backdrop hidden">
+    <div class="modal-box modal-box--sm">
+      <div class="modal-head">
+        <h3>Key Agotada — 1 análisis por Key</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-need-key">✕</button>
+      </div>
+      <div class="stack-form">
+        <p class="muted" style="margin:0;line-height:1.5;">
+          Tu License Key actual ya fue utilizada para analizar <strong>1 dispositivo</strong>. Para analizar otro equipo, ingresá una nueva License Key sin usar.
+        </p>
+        <div class="field-group">
+          <label class="field-label" for="input-extra-key">Nueva License Key</label>
+          <input id="input-extra-key" class="input mono" type="text" placeholder="IOSD-PRO-XXXXXXXX-XXXXXX" spellcheck="false" />
+        </div>
+        <div id="extra-key-status" class="status-banner hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-need-key">Cerrar</button>
+        <button type="button" class="btn btn-primary" id="btn-submit-extra-key">Activar Key (+1 análisis)</button>
+      </div>
     </div>
   </div>
 

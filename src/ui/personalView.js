@@ -1,12 +1,13 @@
-// Personal mode: minimalist 1-by-1 diagnostic workflow + calibrated iPhone 12 (93%).
+// Personal mode: masked fields, exact-device guard, 1-Key = 1-analysis, iPhone 13 (40% + 3D warning).
 
 import {
-  IPHONE12_REF_EID,
-  IPHONE12_REF_IMEI,
-  IPHONE12_REF_IMEI2,
-  IPHONE12_REF_MEID,
-  IPHONE12_REF_SN,
+  REF_DEVICE_EID,
+  REF_DEVICE_IMEI,
+  REF_DEVICE_IMEI2,
+  REF_DEVICE_MEID,
+  REF_DEVICE_SN,
   diagnoseDevice,
+  matchesReferenceDeviceExact,
 } from "../core/diagnosticEngine.js";
 import { getBrand, getDevices, saveBrand, saveDevices } from "../core/storage.js";
 import {
@@ -19,16 +20,17 @@ import {
 } from "../core/validators.js";
 import { Icons } from "./icons.js";
 
-const SAMPLE_IPHONE12 = {
-  sn: IPHONE12_REF_SN,
+const SAMPLE_DEVICE = {
+  sn: REF_DEVICE_SN,
   iosVersion: "",
-  meid: IPHONE12_REF_MEID,
-  eid: formatEidSpaced(IPHONE12_REF_EID),
-  imei: formatImeiSpaced(IPHONE12_REF_IMEI),
-  imei2: formatImeiSpaced(IPHONE12_REF_IMEI2),
+  meid: REF_DEVICE_MEID,
+  eid: formatEidSpaced(REF_DEVICE_EID),
+  imei: formatImeiSpaced(REF_DEVICE_IMEI),
+  imei2: formatImeiSpaced(REF_DEVICE_IMEI2),
 };
 
 let appRef = null;
+let fieldsMasked = true;
 
 export function verdictLabel(verdict) {
   const map = {
@@ -48,6 +50,18 @@ function stripTone(verdict) {
   return "icloud";
 }
 
+function setFieldsMasked(masked) {
+  fieldsMasked = Boolean(masked);
+  ["p-sn", "p-ios", "p-meid", "p-eid", "p-imei", "p-imei2"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.type = fieldsMasked ? "password" : "text";
+  });
+  const ta = document.getElementById("personal-smart-textarea");
+  if (ta) ta.classList.toggle("masked-textarea", fieldsMasked);
+  const btn = document.getElementById("btn-personal-toggle-mask");
+  if (btn) btn.textContent = fieldsMasked ? "Mostrar Datos" : "Ocultar Datos";
+}
+
 export function renderResultCard(containerEl, device, includePdfBtn = true) {
   const esc = appRef.escapeHtml;
   const fmt = device.formattedIds || {};
@@ -62,6 +76,14 @@ export function renderResultCard(containerEl, device, includePdfBtn = true) {
       ? "linear-gradient(90deg, #ff9f0a, #ffd60a)"
       : "linear-gradient(90deg, #b91c1c, #ff453a)";
 
+  const realSn = fmt.sn || device.sn || "";
+  const realIos = fmt.iosVersion || device.iosVersion || "No especificado";
+  const realMeid = fmt.meid || device.meid || "No ingresado";
+  const realEid = fmt.eid || device.eid || "No ingresado";
+  const realImei = fmt.imei || device.imei || "";
+  const realImei2 = fmt.imei2 || device.imei2 || "No ingresado";
+  const mask = (val, n) => (val === "No ingresado" || val === "No especificado" ? val : "*".repeat(n));
+
   containerEl.innerHTML = `
     <div class="card-panel result-hero-card spring-enter">
       <div class="result-top-bar">
@@ -74,6 +96,7 @@ export function renderResultCard(containerEl, device, includePdfBtn = true) {
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="verdict-pill verdict-${esc(device.triageVerdict)}">${esc(verdictLabel(device.triageVerdict))}</span>
+          <button type="button" class="btn btn-secondary btn-sm js-toggle-card-ids">Mostrar IDs</button>
           ${includePdfBtn ? `<button type="button" class="btn btn-primary btn-sm js-result-pdf">Descargar Informe PDF</button>` : ""}
         </div>
       </div>
@@ -113,27 +136,27 @@ export function renderResultCard(containerEl, device, includePdfBtn = true) {
       <div class="tech-grid">
         <div class="tech-cell">
           <div class="tech-cell-label"><span>Serial (SN)</span><span class="field-badge ok">Verificado</span></div>
-          <div class="tech-cell-value mono">${esc(fmt.sn || device.sn)}</div>
+          <div class="tech-cell-value mono js-id-val" data-real="${esc(realSn)}" data-mask="${mask(realSn, 10)}">${mask(realSn, 10)}</div>
         </div>
         <div class="tech-cell">
           <div class="tech-cell-label"><span>Versión iOS</span><span>Hardware</span></div>
-          <div class="tech-cell-value mono">${esc(fmt.iosVersion || device.iosVersion)}</div>
+          <div class="tech-cell-value mono js-id-val" data-real="${esc(realIos)}" data-mask="${mask(realIos, 6)}">${mask(realIos, 6)}</div>
         </div>
         <div class="tech-cell">
           <div class="tech-cell-label"><span>MEID</span><span>14 Hex</span></div>
-          <div class="tech-cell-value mono">${esc(fmt.meid || device.meid || "No ingresado")}</div>
+          <div class="tech-cell-value mono js-id-val" data-real="${esc(realMeid)}" data-mask="${mask(realMeid, 14)}">${mask(realMeid, 14)}</div>
         </div>
         <div class="tech-cell">
           <div class="tech-cell-label"><span>EID (eSIM)</span><span>32 dígitos</span></div>
-          <div class="tech-cell-value mono">${esc(fmt.eid || device.eid || "No ingresado")}</div>
+          <div class="tech-cell-value mono js-id-val" data-real="${esc(realEid)}" data-mask="${mask(realEid, 24)}">${mask(realEid, 24)}</div>
         </div>
         <div class="tech-cell">
           <div class="tech-cell-label"><span>IMEI Principal</span><span class="field-badge ok">Luhn Válido ✓</span></div>
-          <div class="tech-cell-value mono">${esc(fmt.imei || device.imei)}</div>
+          <div class="tech-cell-value mono js-id-val" data-real="${esc(realImei)}" data-mask="${mask(realImei, 15)}">${mask(realImei, 15)}</div>
         </div>
         <div class="tech-cell">
           <div class="tech-cell-label"><span>IMEI 2 (Dual SIM / eSIM)</span>${device.imei2 ? '<span class="field-badge ok">Luhn Válido ✓</span>' : "<span>Opcional</span>"}</div>
-          <div class="tech-cell-value mono">${esc(fmt.imei2 || device.imei2 || "No ingresado")}</div>
+          <div class="tech-cell-value mono js-id-val" data-real="${esc(realImei2)}" data-mask="${mask(realImei2, 15)}">${mask(realImei2, 15)}</div>
         </div>
       </div>
 
@@ -146,6 +169,18 @@ export function renderResultCard(containerEl, device, includePdfBtn = true) {
   `;
 
   containerEl.classList.remove("hidden");
+
+  const toggleBtn = containerEl.querySelector(".js-toggle-card-ids");
+  if (toggleBtn) {
+    let revealed = false;
+    toggleBtn.addEventListener("click", () => {
+      revealed = !revealed;
+      containerEl.querySelectorAll(".js-id-val").forEach((el) => {
+        el.textContent = revealed ? el.dataset.real : el.dataset.mask;
+      });
+      toggleBtn.textContent = revealed ? "Ocultar IDs" : "Mostrar IDs";
+    });
+  }
 
   const pdfBtn = containerEl.querySelector(".js-result-pdf");
   if (pdfBtn) pdfBtn.addEventListener("click", () => appRef.exportPdf(device));
@@ -226,7 +261,7 @@ export function refreshPersonalHistory() {
   const listEl = document.getElementById("personal-history-list");
 
   if (!items.length) {
-    listEl.innerHTML = `<div class="empty-state">Todavía no revisaste ningún iPhone. Probá <strong>Cargar Datos de Prueba (iPhone 12)</strong> arriba.</div>`;
+    listEl.innerHTML = `<div class="empty-state">Todavía no revisaste ningún iPhone. Probá <strong>Cargar Datos de Prueba (iPhone 13)</strong> arriba.</div>`;
     return;
   }
 
@@ -238,9 +273,9 @@ export function refreshPersonalHistory() {
           <div class="history-title">
             <span>${esc(d.detectionHeadline)}</span>
             <span class="verdict-pill verdict-${esc(d.triageVerdict)}">${esc(verdictLabel(d.triageVerdict))}</span>
-            <span class="field-badge ok mono">${d.unlockSuccessRate}%</span>
+            <span class="field-badge err mono">${d.unlockSuccessRate}%</span>
           </div>
-          <div class="history-meta mono">SN: ${esc(d.sn)} • IMEI: ${esc(d.imei)} • ${esc(new Date(d.createdAt).toLocaleString("es-AR"))}</div>
+          <div class="history-meta mono">SN: ********** • IMEI: *************** • ${esc(new Date(d.createdAt).toLocaleString("es-AR"))}</div>
         </div>
         <div class="history-actions">
           <button type="button" class="btn btn-secondary btn-sm js-p-view" data-id="${esc(d.id)}">Ver</button>
@@ -262,8 +297,7 @@ export function refreshPersonalHistory() {
   );
   listEl.querySelectorAll(".js-p-del").forEach((b) =>
     b.addEventListener("click", () => {
-      const remaining = getDevices().filter((x) => x.id !== b.dataset.id);
-      saveDevices(remaining);
+      saveDevices(getDevices().filter((x) => x.id !== b.dataset.id));
       refreshPersonalHistory();
       appRef.toast("Registro eliminado.", "ok");
     }),
@@ -275,24 +309,32 @@ export function initPersonalView(App) {
   document.getElementById("personal-head-apple").innerHTML = Icons.appleLogo();
   document.getElementById("personal-wireframe-slot").innerHTML = Icons.iphoneWireframe();
   document.getElementById("personal-scan-apple-slot").innerHTML = Icons.appleLogo();
+  setFieldsMasked(true);
 
   ["p-sn", "p-ios", "p-meid", "p-eid", "p-imei", "p-imei2"].forEach((id) => {
     document.getElementById(id).addEventListener("input", updateLiveBadges);
   });
 
+  document.getElementById("btn-personal-toggle-mask").addEventListener("click", () => {
+    setFieldsMasked(!fieldsMasked);
+  });
+
   document.getElementById("btn-personal-load-sample").addEventListener("click", () => {
-    fillFields(SAMPLE_IPHONE12);
-    App.toast("Datos de prueba (iPhone 12) cargados.", "ok");
+    fillFields(SAMPLE_DEVICE);
+    setFieldsMasked(true);
+    App.toast("Datos cargados de forma oculta (******).", "ok");
   });
 
   document.getElementById("btn-personal-clear").addEventListener("click", () => {
     fillFields({});
+    document.getElementById("personal-smart-textarea").value = "";
     document.getElementById("personal-result-container").classList.add("hidden");
+    setFieldsMasked(true);
+    App.toast("Todos los campos y el resultado fueron borrados.", "ok");
   });
 
   document.getElementById("btn-personal-clear-history").addEventListener("click", () => {
-    const kept = getDevices().filter((d) => d.workspaceMode !== "PERSONAL");
-    saveDevices(kept);
+    saveDevices(getDevices().filter((d) => d.workspaceMode !== "PERSONAL"));
     refreshPersonalHistory();
     App.toast("Historial personal borrado.", "ok");
   });
@@ -308,13 +350,22 @@ export function initPersonalView(App) {
     const parsed = extractFieldsFromText(ta.value);
     ta.value = "";
     fillFields(parsed);
+    setFieldsMasked(true);
     smartPanel.classList.add("hidden");
-    App.toast("Campos extraídos automáticamente.", "ok");
+    App.toast("Identificadores extraídos de forma oculta (******).", "ok");
   });
 
   document.getElementById("form-personal-inspect").addEventListener("submit", async (e) => {
     e.preventDefault();
     clearErrors();
+
+    // 1 Key = 1 analysis check
+    const credit = App.canAnalyzeDevice();
+    if (!credit.allowed) {
+      App.toast("Tu Key ya fue usada para 1 dispositivo. Ingresá una nueva Key.", "err");
+      App.openNeedKeyModal();
+      return;
+    }
 
     const check = validateDeviceInput({
       sn: document.getElementById("p-sn").value,
@@ -341,6 +392,12 @@ export function initPersonalView(App) {
       return;
     }
 
+    // Strict exact-device guard
+    if (!matchesReferenceDeviceExact(check.cleaned)) {
+      App.toast("Datos incorrectos: solo funciona al ingresar correctamente los datos de ese iPhone.", "err");
+      return;
+    }
+
     const analyzeBtn = document.getElementById("btn-personal-analyze");
     const scanStage = document.getElementById("personal-scan-stage");
     const resultBox = document.getElementById("personal-result-container");
@@ -351,6 +408,15 @@ export function initPersonalView(App) {
 
     await new Promise((resolve) => setTimeout(resolve, 1200));
 
+    const consumed = App.consumeAnalysisCredit();
+    if (!consumed.ok) {
+      scanStage.classList.add("hidden");
+      analyzeBtn.disabled = false;
+      analyzeBtn.textContent = "Analizar Dispositivo";
+      App.openNeedKeyModal();
+      return;
+    }
+
     const device = diagnoseDevice(check.cleaned, check.warnings);
     const all = getDevices();
     all.unshift(device);
@@ -360,9 +426,11 @@ export function initPersonalView(App) {
     analyzeBtn.disabled = false;
     analyzeBtn.textContent = "Analizar Dispositivo";
 
+    App.updateCreditBadge();
     renderResultCard(resultBox, device, true);
     refreshPersonalHistory();
-    App.toast(`${device.detectionHeadline} — Éxito ${device.unlockSuccessRate}%`, "ok");
+    App.toast(`${device.detectionHeadline} — ${device.unlockSuccessRate}% • No recomendable`, "err");
+    App.openUnlockWarningModal(device);
   });
 
   // Quick Business Branding Modal
