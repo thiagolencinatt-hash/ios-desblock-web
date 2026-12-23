@@ -1,0 +1,19 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+
+# Environment & local secrets
+.env
+.env.*
+*.local
+
+# Private offline key generator CLI (kept local only)
+scripts/generate-key.mjs
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

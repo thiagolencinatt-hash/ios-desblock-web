@@ -1,0 +1,25 @@
+{
+  "name": "ios-desblock-web",
+  "version": "1.0.0",
+  "description": "Aplicación web 100% client-side para auditoría técnica y diagnóstico de dispositivos iOS.",
+  "type": "module",
+  "private": false,
+  "author": "iOS Desblock",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "audit:privacy": "node scripts/audit-privacy.mjs"
+  },
+  "dependencies": {
+    "jspdf": "^2.5.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "vitest": "^2.1.8"
+  }
+}

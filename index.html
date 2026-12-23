@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="iOS Desblock Web — Auditoría técnica y diagnóstico de dispositivos iOS 100% en navegador." />
+  <title>iOS Desblock</title>
+</head>
+<body>
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--blue"></div>
+    <div class="ambient-orb ambient-orb--indigo"></div>
+  </div>
+
+  <!-- SCREEN 1: LICENSE KEY ACTIVATION & LOGIN -->
+  <section id="screen-auth" class="screen-center">
+    <div class="glass-card auth-card spring-enter">
+      <div class="auth-header">
+        <div id="auth-apple-emblem" class="apple-mark apple-badge-shimmer apple-emblem-slot"></div>
+        <h1 class="auth-title" id="auth-brand-title">iOS Desblock</h1>
+        <p class="auth-subtitle" id="auth-brand-subtitle">Activación por License Key &amp; Diagnóstico Profesional iOS</p>
+      </div>
+
+      <div class="segmented-control" id="auth-segmented" data-active="activate">
+        <div class="segmented-thumb"></div>
+        <button type="button" class="segmented-btn is-active" id="tab-btn-activate">Activar con Key</button>
+        <button type="button" class="segmented-btn" id="tab-btn-login">Iniciar Sesión</button>
+      </div>
+
+      <form id="form-activate" class="stack-form" autocomplete="off">
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label" for="input-license-key">License Key</label>
+            <span class="field-badge mono" id="badge-key-tier">HMAC-SHA256</span>
+          </div>
+          <input
+            id="input-license-key"
+            class="input mono"
+            type="text"
+            placeholder="IOSD-PRO-XXXXXXXX-XXXXXX"
+            spellcheck="false"
+            required
+          />
+        </div>
+
+        <div id="key-status-banner" class="status-banner">
+          Ingresá tu License Key para habilitar la creación de usuario y contraseña.
+        </div>
+
+        <div id="register-fields-wrap" class="unlock-reveal">
+          <div class="stack-form" style="padding-top: 6px;">
+            <div class="field-group">
+              <label class="field-label" for="input-reg-username">Nuevo Usuario</label>
+              <input id="input-reg-username" class="input" type="text" placeholder="ej: tecnico01" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="input-reg-password">Nueva Contraseña</label>
+              <input id="input-reg-password" class="input" type="password" placeholder="Mínimo 4 caracteres" />
+            </div>
+            <button type="submit" id="btn-activate-submit" class="btn btn-primary btn-lg btn-full" disabled>
+              Activar y Continuar
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <form id="form-login" class="stack-form hidden" autocomplete="off">
+        <div class="field-group">
+          <label class="field-label" for="input-login-username">Usuario</label>
+          <input id="input-login-username" class="input" type="text" placeholder="Tu usuario registrado" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="input-login-password">Contraseña</label>
+          <input id="input-login-password" class="input" type="password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-full">Iniciar Sesión</button>
+      </form>
+
+      <div class="auth-footer">
+        <span class="mono">100% Web • LocalStorage</span>
+        <button type="button" id="btn-open-admin-keys" class="link-subtle">Generar Key (Admin)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: DUAL MODE SELECTOR -->
+  <section id="screen-mode-selector" class="screen-center hidden">
+    <div class="mode-shell spring-enter">
+      <div class="mode-header">
+        <div id="mode-apple-emblem" class="apple-mark apple-badge-shimmer apple-emblem-slot"></div>
+        <h1 class="mode-title">Hola, <span id="mode-welcome-user">Usuario</span></h1>
+        <p class="mode-subtitle">Elegí cómo querés trabajar hoy • Tier <span class="mono" id="mode-tier-label">PRO</span></p>
+      </div>
+
+      <div class="mode-grid">
+        <button type="button" class="glass-card mode-card tilt-3d" id="btn-select-personal">
+          <div class="mode-icon-box" id="icon-mode-personal"></div>
+          <span class="plan-badge">Negocios &amp; Técnicos</span>
+          <h2>Modo Personal</h2>
+          <p>Interfaz minimalista y ultra rápida para negocios y técnicos: revisión equipo por equipo, detección automática de modelo, bloqueo iCloud, tasa de éxito de desbloqueo y reportes PDF simples.</p>
+          <span class="mode-cta">Entrar a Personal →</span>
+        </button>
+
+        <button type="button" class="glass-card mode-card tilt-3d" id="btn-select-enterprise">
+          <div class="mode-icon-box mode-icon-box--corp" id="icon-mode-enterprise"></div>
+          <span class="plan-badge plan-badge--corp">Corporativo B2B</span>
+          <h2>Modo Empresa</h2>
+          <p>Suite corporativa completa: carga masiva Excel/CSV, inventario avanzado con filtros múltiples, métricas ejecutivas KPI y personalización White-Label total.</p>
+          <span class="mode-cta">Entrar a Empresa →</span>
+        </button>
+      </div>
+
+      <div class="mode-footer">
+        <button type="button" class="link-subtle" id="btn-mode-logout">Cerrar Sesión</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: WORKSPACE -->
+  <div id="screen-workspace" class="workspace-shell hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-logo-wrap" id="topbar-logo-wrap">
+          <span id="topbar-apple-slot" class="apple-emblem-slot"></span>
+          <img id="topbar-brand-logo" class="hidden" alt="Logo" />
+        </div>
+        <div>
+          <div class="topbar-title-row">
+            <span class="topbar-title" id="topbar-brand-name">iOS Desblock</span>
+            <span class="mode-pill" id="topbar-mode-badge">Personal</span>
+          </div>
+          <div class="topbar-tagline" id="topbar-brand-tagline">Diagnóstico &amp; Auditoría Profesional de Dispositivos iOS</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-personal-brand-quick">Personalizar Negocio</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-switch-mode">Cambiar a Empresa</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-workspace-logout">Cerrar Sesión</button>
+      </div>
+    </header>
+
+    <!-- 3A: PERSONAL VIEW -->
+    <main id="workspace-personal" class="personal-container hidden">
+      <div class="card-panel spring-enter">
+        <div class="panel-head">
+          <div>
+            <h2>
+              <span id="personal-head-apple" class="apple-emblem-slot"></span>
+              Inspección Rápida de iPhone
+            </h2>
+            <p>Ingresá los 6 identificadores (con o sin espacios). El campo iOS es opcional si el equipo está en bloqueo.</p>
+          </div>
+          <div class="panel-head-actions">
+            <button type="button" id="btn-personal-smart-toggle" class="btn btn-secondary btn-sm">Pegado Inteligente</button>
+            <button type="button" id="btn-personal-load-sample" class="btn btn-secondary btn-sm">Cargar Datos de Prueba (iPhone 12)</button>
+          </div>
+        </div>
+
+        <div id="personal-smart-paste-panel" class="smart-paste-box hidden">
+          <label class="field-label" for="personal-smart-textarea">Pegá texto de Ajustes &gt; Información o 3uTools</label>
+          <textarea
+            id="personal-smart-textarea"
+            class="textarea mono"
+            placeholder="SN: ...&#10;MEID: ...&#10;EID: ...&#10;IMEI: ...&#10;IMEI 2: ...&#10;iOS: ..."
+            spellcheck="false"
+          ></textarea>
+          <div class="smart-paste-actions">
+            <button type="button" id="btn-personal-smart-cancel" class="btn btn-ghost btn-sm">Cancelar</button>
+            <button type="button" id="btn-personal-smart-extract" class="btn btn-primary btn-sm">Extraer y Rellenar Campos</button>
+          </div>
+        </div>
+
+        <form id="form-personal-inspect" autocomplete="off">
+          <div class="form-grid-2">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="p-sn">SN (Código de Serie) *</label>
+                <span class="field-badge mono" id="p-badge-sn">10-12 chars</span>
+              </div>
+              <input id="p-sn" class="input mono" type="text" placeholder="H34M4QWRQJ" spellcheck="false" />
+              <div class="field-hint" id="p-err-sn"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="p-ios">iOS (Versión — Opcional)</label>
+                <span class="field-badge mono">Flexible</span>
+              </div>
+              <input id="p-ios" class="input mono" type="text" placeholder="ej: 17.6.1 o dejar vacío" spellcheck="false" />
+              <div class="field-hint" id="p-err-ios"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="p-meid">MEID</label>
+                <span class="field-badge mono" id="p-badge-meid">0 / 14</span>
+              </div>
+              <input id="p-meid" class="input mono" type="text" placeholder="14 caracteres hex" spellcheck="false" />
+              <div class="field-hint" id="p-err-meid"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="p-eid">EID (Chip eSIM)</label>
+                <span class="field-badge mono" id="p-badge-eid">0 / 32</span>
+              </div>
+              <input id="p-eid" class="input mono" type="text" placeholder="32 dígitos (con o sin espacios)" spellcheck="false" />
+              <div class="field-hint" id="p-err-eid"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="p-imei">IMEI Principal *</label>
+                <span class="field-badge mono" id="p-badge-imei">Luhn</span>
+              </div>
+              <input id="p-imei" class="input mono" type="text" placeholder="15 dígitos (con o sin espacios)" spellcheck="false" />
+              <div class="field-hint" id="p-err-imei"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="p-imei2">IMEI 2 (Dual SIM / eSIM)</label>
+                <span class="field-badge mono" id="p-badge-imei2">Opcional</span>
+              </div>
+              <input id="p-imei2" class="input mono" type="text" placeholder="15 dígitos distintos" spellcheck="false" />
+              <div class="field-hint" id="p-err-imei2"></div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="btn-personal-clear" class="btn btn-ghost">Limpiar</button>
+            <button type="submit" id="btn-personal-analyze" class="btn btn-primary btn-lg">Analizar Dispositivo</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 1.2s Apple Laser Scanner -->
+      <div id="personal-scan-stage" class="card-panel scanner-stage hidden">
+        <div class="scanner-phone-wrap">
+          <div class="scanner-pulse-ring"></div>
+          <div class="scanner-pulse-ring scanner-pulse-ring--delayed"></div>
+          <div id="personal-wireframe-slot"></div>
+          <div class="scanner-apple-center apple-emblem-slot" id="personal-scan-apple-slot"></div>
+          <div class="scanner-beam"></div>
+        </div>
+        <h3>Verificando identificadores Apple…</h3>
+        <p class="muted">Validando Luhn, modelo por TAC, estado Activation Lock y viabilidad de desbloqueo.</p>
+      </div>
+
+      <!-- Result Card -->
+      <div id="personal-result-container" class="hidden"></div>
+
+      <!-- Compact History -->
+      <div class="card-panel">
+        <div class="panel-head">
+          <div>
+            <h3>Últimos Equipos Revisados</h3>
+            <p id="personal-history-count">0 equipos</p>
+          </div>
+          <button type="button" id="btn-personal-clear-history" class="btn btn-ghost btn-sm">Borrar Historial</button>
+        </div>
+        <div id="personal-history-list" class="history-list"></div>
+      </div>
+    </main>
+
+    <!-- 3B: ENTERPRISE VIEW -->
+    <div id="workspace-enterprise" class="enterprise-layout hidden">
+      <aside class="ent-sidebar">
+        <div class="ent-sidebar-user">
+          <div class="field-label">Sesión Corporativa</div>
+          <strong id="ent-sidebar-user">—</strong>
+          <div class="muted mono" id="ent-sidebar-tier">Tier PRO • Client-Side</div>
+        </div>
+        <nav class="ent-nav">
+          <button type="button" class="nav-item is-active" id="ent-nav-scan" data-ent-tab="scan">Inspección Individual</button>
+          <button type="button" class="nav-item" id="ent-nav-batch" data-ent-tab="batch">Carga Masiva &amp; Inventario</button>
+          <button type="button" class="nav-item" id="ent-nav-kpis" data-ent-tab="kpis">Resumen Ejecutivo</button>
+          <button type="button" class="nav-item" id="ent-nav-branding" data-ent-tab="branding">Marca White-Label</button>
+        </nav>
+      </aside>
+
+      <main class="ent-main">
+        <!-- Tab 1: Individual Scan -->
+        <section id="ent-view-scan">
+          <div class="card-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Auditoría Individual B2B</h2>
+                <p>Registrá equipos con etiqueta de lote y presets rápidos de validación.</p>
+              </div>
+              <button type="button" id="btn-ent-smart-toggle" class="btn btn-secondary btn-sm">Pegado Inteligente</button>
+            </div>
+
+            <div class="preset-strip" id="ent-preset-strip"></div>
+
+            <div id="ent-smart-paste-panel" class="smart-paste-box hidden">
+              <textarea id="ent-smart-textarea" class="textarea mono" placeholder="Pegá bloque SN / MEID / EID / IMEI / IMEI 2 / iOS..."></textarea>
+              <div class="smart-paste-actions">
+                <button type="button" id="btn-ent-smart-cancel" class="btn btn-ghost btn-sm">Cancelar</button>
+                <button type="button" id="btn-ent-smart-extract" class="btn btn-primary btn-sm">Extraer</button>
+              </div>
+            </div>
+
+            <form id="form-ent-inspect" autocomplete="off">
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="e-sn">SN *</label>
+                  <input id="e-sn" class="input mono" type="text" placeholder="H34M4QWRQJ" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="e-ios">iOS (Opcional)</label>
+                  <input id="e-ios" class="input mono" type="text" placeholder="ej: 18.2" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="e-meid">MEID</label>
+                  <input id="e-meid" class="input mono" type="text" placeholder="14 hex" />
+                </div>
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label class="field-label" for="e-eid">EID</label>
+                    <span class="field-badge mono" id="e-badge-eid">0 / 32</span>
+                  </div>
+                  <input id="e-eid" class="input mono" type="text" placeholder="32 dígitos" />
+                </div>
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label class="field-label" for="e-imei">IMEI *</label>
+                    <span class="field-badge mono" id="e-badge-imei">Luhn</span>
+                  </div>
+                  <input id="e-imei" class="input mono" type="text" placeholder="15 dígitos" />
+                </div>
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label class="field-label" for="e-imei2">IMEI 2</label>
+                    <span class="field-badge mono" id="e-badge-imei2">Opcional</span>
+                  </div>
+                  <input id="e-imei2" class="input mono" type="text" placeholder="15 dígitos distintos" />
+                </div>
+              </div>
+              <div class="field-group" style="margin-top: 12px;">
+                <label class="field-label" for="e-batch">Nombre de Lote</label>
+                <input id="e-batch" class="input" type="text" placeholder="Auditoría Corporativa" />
+              </div>
+              <div class="form-actions">
+                <button type="button" id="btn-ent-clear" class="btn btn-ghost">Limpiar</button>
+                <button type="submit" id="btn-ent-analyze" class="btn btn-primary btn-lg">Auditar Dispositivo</button>
+              </div>
+            </form>
+          </div>
+          <div id="ent-scan-result" class="hidden"></div>
+        </section>
+
+        <!-- Tab 2: Batch & Inventory -->
+        <section id="ent-view-batch" class="hidden">
+          <div class="card-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Carga Masiva &amp; Inventario</h2>
+                <p>Importá planillas Excel (.xlsx) o CSV y exportá reportes consolidados.</p>
+              </div>
+              <div class="panel-head-actions">
+                <button type="button" id="btn-ent-template" class="btn btn-secondary btn-sm">Descargar Plantilla .xlsx</button>
+                <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                  Importar Excel/CSV
+                  <input type="file" id="input-ent-import" accept=".xlsx,.csv" hidden />
+                </label>
+                <button type="button" id="btn-ent-export-xlsx" class="btn btn-secondary btn-sm">Exportar Excel</button>
+                <button type="button" id="btn-ent-clear-history" class="btn btn-ghost btn-sm">Vaciar</button>
+              </div>
+            </div>
+
+            <div class="inventory-controls">
+              <input id="ent-search-input" class="input" type="search" placeholder="Buscar por SN, IMEI, IMEI2, MEID, EID o modelo..." />
+              <select id="ent-batch-filter" class="input">
+                <option value="ALL">Todos los lotes</option>
+              </select>
+            </div>
+
+            <div class="filter-pills" id="ent-verdict-filters">
+              <button type="button" class="filter-pill is-active" data-verdict="ALL">Todos</button>
+              <button type="button" class="filter-pill" data-verdict="APTO_VENTA">Limpios</button>
+              <button type="button" class="filter-pill" data-verdict="BLOQUEO_ICLOUD">iCloud</button>
+              <button type="button" class="filter-pill" data-verdict="BLOQUEO_MDM">MDM</button>
+              <button type="button" class="filter-pill" data-verdict="BLOQUEO_OPERADORA">Operadora</button>
+              <button type="button" class="filter-pill" data-verdict="REPORTADO">Reportados</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Modelo</th>
+                    <th>SN</th>
+                    <th>IMEI</th>
+                    <th>Lote</th>
+                    <th>Estado</th>
+                    <th>Éxito</th>
+                    <th style="text-align:right;">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="ent-inventory-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: KPIs -->
+        <section id="ent-view-kpis" class="hidden">
+          <div class="kpi-grid" id="ent-kpi-cards"></div>
+          <div class="card-panel">
+            <div class="panel-head">
+              <div>
+                <h3>Distribución por Tipo de Bloqueo</h3>
+                <p>Métricas en tiempo real del inventario filtrado.</p>
+              </div>
+            </div>
+            <div id="ent-kpi-chart"></div>
+          </div>
+        </section>
+
+        <!-- Tab 4: White-Label Branding -->
+        <section id="ent-view-branding" class="hidden">
+          <div class="brand-grid">
+            <div class="card-panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Editor White-Label</h2>
+                  <p>Personalizá identidad, tema y pie de página de certificados PDF.</p>
+                </div>
+              </div>
+              <div class="stack-form">
+                <div class="field-group">
+                  <label class="field-label" for="b-company-name">Nombre de Marca</label>
+                  <input id="b-company-name" class="input" type="text" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="b-company-tagline">Eslogan</label>
+                  <input id="b-company-tagline" class="input" type="text" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Tema</label>
+                  <div class="theme-toggle-grid">
+                    <button type="button" class="theme-card-btn" id="btn-b-theme-dark">Dark Apple</button>
+                    <button type="button" class="theme-card-btn" id="btn-b-theme-light">Light Puro</button>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Color de Acento</label>
+                  <div class="swatch-row">
+                    <button type="button" class="swatch-btn" data-accent="#0A84FF" style="background:#0A84FF;"></button>
+                    <button type="button" class="swatch-btn" data-accent="#5E5CE6" style="background:#5E5CE6;"></button>
+                    <button type="button" class="swatch-btn" data-accent="#30D158" style="background:#30D158;"></button>
+                    <button type="button" class="swatch-btn" data-accent="#FF9F0A" style="background:#FF9F0A;"></button>
+                    <button type="button" class="swatch-btn" data-accent="#FF453A" style="background:#FF453A;"></button>
+                    <input id="b-accent-picker" type="color" value="#0A84FF" />
+                    <input id="b-accent-hex" class="input mono" style="width:110px;" value="#0A84FF" />
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="b-logo-file">Logo Propio (.png / .jpg)</label>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <input id="b-logo-file" class="input" type="file" accept="image/png,image/jpeg" />
+                    <button type="button" id="btn-b-remove-logo" class="btn btn-ghost btn-sm">Quitar</button>
+                  </div>
+                </div>
+                <label class="checkbox-row">
+                  <input id="b-show-apple" type="checkbox" checked />
+                  <span>Mostrar emblema Apple en encabezados</span>
+                </label>
+                <div class="field-group">
+                  <label class="field-label" for="b-report-footer">Pie de Página en PDF</label>
+                  <input id="b-report-footer" class="input" type="text" />
+                </div>
+                <div class="form-actions">
+                  <button type="button" id="btn-b-reset" class="btn btn-ghost">Restaurar</button>
+                  <button type="button" id="btn-b-save" class="btn btn-primary">Guardar Marca</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-panel" style="align-self:start;">
+              <h3>Vista Previa en Vivo</h3>
+              <div class="brand-preview-box">
+                <div class="brand-preview-bar"></div>
+                <div class="brand-preview-head">
+                  <div class="brand-logo-wrap">
+                    <img id="preview-brand-logo" class="hidden" alt="Preview" />
+                    <span id="preview-brand-apple" class="apple-emblem-slot"></span>
+                  </div>
+                  <div>
+                    <div class="topbar-title" id="preview-brand-name">iOS Desblock</div>
+                    <div class="topbar-tagline" id="preview-brand-tagline"></div>
+                  </div>
+                </div>
+                <div class="brand-preview-sample">
+                  <strong>iPhone 12 detectado</strong> — Tasa de éxito en el desbloqueo: <strong>93%</strong>
+                </div>
+                <div class="muted" style="font-size:11.5px;" id="preview-brand-footer"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN KEY GENERATOR (Ctrl + Shift + K) -->
+  <div id="modal-admin-key" class="modal-backdrop hidden">
+    <div class="modal-box modal-box--sm">
+      <div class="modal-head">
+        <h3>Generador de Keys (Admin)</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-admin-modal">✕</button>
+      </div>
+      <div class="stack-form">
+        <div class="field-group">
+          <label class="field-label" for="admin-pin-input">PIN Maestro</label>
+          <input id="admin-pin-input" class="input mono" type="password" placeholder="••••••" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="admin-tier-select">Tier de Licencia</label>
+          <select id="admin-tier-select" class="input">
+            <option value="PRO">PRO — Personal &amp; Empresa</option>
+            <option value="BIZ">BIZ — Negocios &amp; Talleres</option>
+            <option value="ENT">ENT — Corporativo Flotas</option>
+            <option value="ALL">ALL — Acceso Universal</option>
+          </select>
+        </div>
+        <div id="admin-key-result" class="key-output mono hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary hidden" id="btn-copy-admin-key">Copiar Key</button>
+        <button type="button" class="btn btn-primary" id="btn-generate-admin-key">Generar Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BATCH PREVIEW -->
+  <div id="modal-batch-preview" class="modal-backdrop hidden">
+    <div class="modal-box modal-box--lg">
+      <div class="modal-head">
+        <h3>Previsualización de Lote</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-batch-modal">✕</button>
+      </div>
+      <div class="stack-form">
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label">Archivo</label>
+            <div id="batch-preview-filename" class="input mono"></div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="batch-preview-name">Nombre del Lote</label>
+            <input id="batch-preview-name" class="input" type="text" />
+          </div>
+        </div>
+        <div id="batch-preview-summary" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+        <div id="batch-preview-table-wrap" class="table-wrap" style="max-height:280px;overflow-y:auto;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-batch-modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-batch-commit">Confirmar e Importar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PERSONAL QUICK BRAND -->
+  <div id="modal-personal-brand" class="modal-backdrop hidden">
+    <div class="modal-box modal-box--sm">
+      <div class="modal-head">
+        <h3>Personalizar tu Negocio</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-pbrand">✕</button>
+      </div>
+      <div class="stack-form">
+        <div class="field-group">
+          <label class="field-label" for="pb-name">Nombre del Local / Taller</label>
+          <input id="pb-name" class="input" type="text" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="pb-logo-file">Logo Propio (.png / .jpg)</label>
+          <input id="pb-logo-file" class="input" type="file" accept="image/png,image/jpeg" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Tema</label>
+          <div class="theme-toggle-grid">
+            <button type="button" class="theme-card-btn" id="btn-pb-dark">Dark Apple</button>
+            <button type="button" class="theme-card-btn" id="btn-pb-light">Light Puro</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-pbrand">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-save-pbrand">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DOSSIER DETAIL -->
+  <div id="modal-dossier" class="modal-backdrop hidden">
+    <div class="modal-box modal-box--lg">
+      <div class="modal-head">
+        <h3 id="dossier-modal-title">Ficha Técnica</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-dossier">✕</button>
+      </div>
+      <div id="dossier-modal-body" style="max-height:70vh;overflow-y:auto;"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" id="btn-dossier-close-foot">Cerrar</button>
+        <button type="button" class="btn btn-primary" id="btn-dossier-export-pdf">Descargar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
