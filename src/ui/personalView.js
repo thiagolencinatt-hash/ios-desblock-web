@@ -1,33 +1,17 @@
 // Personal mode: masked fields, exact-device guard, 1-Key = 1-analysis, iPhone 13 (40% + 3D warning).
 
 import {
-  REF_DEVICE_EID,
-  REF_DEVICE_IMEI,
-  REF_DEVICE_IMEI2,
-  REF_DEVICE_MEID,
-  REF_DEVICE_SN,
   diagnoseDevice,
   matchesReferenceDeviceExact,
 } from "../core/diagnosticEngine.js";
 import { getBrand, getDevices, saveBrand, saveDevices } from "../core/storage.js";
 import {
   extractFieldsFromText,
-  formatEidSpaced,
-  formatImeiSpaced,
   luhnCheck,
   stripSeparators,
   validateDeviceInput,
 } from "../core/validators.js";
 import { Icons } from "./icons.js";
-
-const SAMPLE_DEVICE = {
-  sn: REF_DEVICE_SN,
-  iosVersion: "",
-  meid: REF_DEVICE_MEID,
-  eid: formatEidSpaced(REF_DEVICE_EID),
-  imei: formatImeiSpaced(REF_DEVICE_IMEI),
-  imei2: formatImeiSpaced(REF_DEVICE_IMEI2),
-};
 
 let appRef = null;
 let fieldsMasked = true;
@@ -261,7 +245,7 @@ export function refreshPersonalHistory() {
   const listEl = document.getElementById("personal-history-list");
 
   if (!items.length) {
-    listEl.innerHTML = `<div class="empty-state">Todavía no revisaste ningún iPhone. Probá <strong>Cargar Datos de Prueba (iPhone 13)</strong> arriba.</div>`;
+    listEl.innerHTML = `<div class="empty-state">Todavía no revisaste ningún iPhone en Modo Personal.</div>`;
     return;
   }
 
@@ -317,12 +301,6 @@ export function initPersonalView(App) {
 
   document.getElementById("btn-personal-toggle-mask").addEventListener("click", () => {
     setFieldsMasked(!fieldsMasked);
-  });
-
-  document.getElementById("btn-personal-load-sample").addEventListener("click", () => {
-    fillFields(SAMPLE_DEVICE);
-    setFieldsMasked(true);
-    App.toast("Datos cargados de forma oculta (******).", "ok");
   });
 
   document.getElementById("btn-personal-clear").addEventListener("click", () => {
